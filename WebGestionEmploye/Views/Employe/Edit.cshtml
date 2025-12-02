@@ -1,0 +1,147 @@
+@model Models.Employe
+
+@{
+    ViewData["Title"] = "Modifier Employé";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-warning text-white">
+                    <h4 class="mb-0"><i class="bi bi-pencil-square"></i> Modifier l'Employé</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" asp-for="Id" />
+                        <input type="hidden" asp-for="PhotoUrl" id="currentPhotoUrl" />
+                        
+                        <div class="row">
+                            <!-- Colonne gauche -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="Numero" class="form-label fw-bold">
+                                        <i class="bi bi-hash"></i> Numéro <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="Numero" class="form-control form-control-lg" />
+                                    <span asp-validation-for="Numero" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="NomPrenom" class="form-label fw-bold">
+                                        <i class="bi bi-person"></i> Nom et Prénom <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="NomPrenom" class="form-control form-control-lg" />
+                                    <span asp-validation-for="NomPrenom" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="Telephone" class="form-label fw-bold">
+                                        <i class="bi bi-telephone"></i> Téléphone
+                                    </label>
+                                    <input asp-for="Telephone" class="form-control form-control-lg" />
+                                    <span asp-validation-for="Telephone" class="text-danger small"></span>
+                                </div>
+                            </div>
+
+                            <!-- Colonne droite -->
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label asp-for="DateEmbauche" class="form-label fw-bold">
+                                        <i class="bi bi-calendar"></i> Date d'Embauche <span class="text-danger">*</span>
+                                    </label>
+                                    <input asp-for="DateEmbauche" type="date" class="form-control form-control-lg" />
+                                    <span asp-validation-for="DateEmbauche" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label asp-for="DepartementId" class="form-label fw-bold">
+                                        <i class="bi bi-building"></i> Département <span class="text-danger">*</span>
+                                    </label>
+                                    <select asp-for="DepartementId" class="form-select form-select-lg" asp-items="ViewBag.Departements">
+                                        <option value="">-- Sélectionner un département --</option>
+                                    </select>
+                                    <span asp-validation-for="DepartementId" class="text-danger small"></span>
+                                </div>
+
+                                <div class="mb-3 form-check form-switch">
+                                    <input asp-for="IsActive" class="form-check-input" type="checkbox" style="width: 3em; height: 1.5em;" />
+                                    <label asp-for="IsActive" class="form-check-label fw-bold ms-2">
+                                        <i class="bi bi-check-circle"></i> Employé Actif
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Photo Upload -->
+                        <div class="row mt-3">
+                            <div class="col-12">
+                                <div class="card bg-light">
+                                    <div class="card-body">
+                                        <label class="form-label fw-bold">
+                                            <i class="bi bi-camera"></i> Photo de l'Employé
+                                        </label>
+                                        <div class="row align-items-center">
+                                            <div class="col-md-3 text-center">
+                                                <div id="photoPreview" class="border rounded p-3 bg-white">
+                                                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                                                    {
+                                                        <img src="@Model.PhotoUrl" class="img-fluid rounded" style="max-height: 150px;" alt="Photo actuelle">
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="bi bi-person-circle" style="font-size: 5rem; color: #ccc;"></i>
+                                                    }
+                                                </div>
+                                            </div>
+                                            <div class="col-md-9">
+                                                <input type="file" name="photoFile" id="photoFile" class="form-control" accept="image/*" onchange="previewPhoto(event)" />
+                                                <small class="form-text text-muted">
+                                                    <i class="bi bi-info-circle"></i> Formats acceptés: JPG, JPEG, PNG, GIF (Max 5MB)
+                                                    @if (!string.IsNullOrEmpty(Model.PhotoUrl))
+                                                    {
+                                                        <br><span class="text-success"><i class="bi bi-check"></i> Photo actuelle disponible. Sélectionnez une nouvelle photo pour la remplacer.</span>
+                                                    }
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a asp-action="Index" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Retour à la liste
+                            </a>
+                            <button type="submit" class="btn btn-warning text-white btn-lg px-5">
+                                <i class="bi bi-save"></i> Mettre à jour
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            const preview = document.getElementById('photoPreview');
+            
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    preview.innerHTML = '<img src="' + e.target.result + '" class="img-fluid rounded" style="max-height: 150px;" alt="Preview">';
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+    </script>
+}

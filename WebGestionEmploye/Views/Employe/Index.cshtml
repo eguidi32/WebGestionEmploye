@@ -1,0 +1,212 @@
+@model Models.PagedResult<Models.Employe>
+
+@{
+    ViewData["Title"] = "Liste des Employés";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 mb-0">Liste des Employés</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nouveau Employé
+        </a>
+    </div>
+
+    <!-- Filtres de recherche -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="numero" class="form-control" 
+                           placeholder="Rechercher par numéro..." 
+                           value="@ViewBag.SearchNumero">
+                </div>
+                <div class="col-md-3">
+                    <select name="departementId" class="form-select">
+                        <option value="">Tout</option>
+                        @foreach (var item in (ViewBag.Departements as SelectList)!)
+                        {
+                            <option value="@item.Value" selected="@(item.Selected)">@item.Text</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="isActive" class="form-select">
+                        <option value="">Tout</option>
+                        <option value="true" selected="@(ViewBag.SearchIsActive == true)">Actif</option>
+                        <option value="false" selected="@(ViewBag.SearchIsActive == false)">Archivé</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-secondary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tableau des employés -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Photo</th>
+                            <th>Numéro</th>
+                            <th>Nom et Prénom</th>
+                            <th>Téléphone</th>
+                            <th>Date Embauche</th>
+                            <th>Département</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model != null && Model.Items.Any())
+                        {
+                            @foreach (var employe in Model.Items)
+                            {
+                                <tr>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(employe.PhotoUrl))
+                                        {
+                                            <img src="@employe.PhotoUrl" alt="Photo" class="rounded-circle" 
+                                                 style="width: 40px; height: 40px; object-fit: cover;">
+                                        }
+                                        else
+                                        {
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" 
+                                                 style="width: 40px; height: 40px;">
+                                                <i class="bi bi-person"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>@employe.Numero</td>
+                                    <td>@employe.NomPrenom</td>
+                                    <td>@employe.Telephone</td>
+                                    <td>@employe.DateEmbauche.ToString("dd/MM/yyyy")</td>
+                                    <td>@employe.Departement?.Name</td>
+                                    <td>
+                                        @if (employe.IsActive)
+                                        {
+                                            <span class="badge bg-success">Actif</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">Archivé</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@employe.Id" 
+                                               class="btn btn-sm btn-info text-white">
+                                                <i class="bi bi-eye"></i> Détail
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@employe.Id" 
+                                               class="btn btn-sm btn-warning text-white">
+                                                <i class="bi bi-pencil"></i> Edit
+                                            </a>
+                                            <form asp-action="Archive" asp-route-id="@employe.Id" 
+                                                  method="post" class="d-inline">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-sm @(employe.IsActive ? "btn-secondary" : "btn-success")" 
+                                                        onclick="return confirm('Êtes-vous sûr de vouloir @(employe.IsActive ? "archiver" : "activer") cet employé?')">
+                                                    <i class="bi bi-archive"></i> @(employe.IsActive ? "Archiver" : "Activer")
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">
+                                    Aucun employé trouvé
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-between align-items-center mt-3">
+                    <div class="text-muted">
+                        Affichage de @((Model.PageNumber - 1) * Model.PageSize + 1) à @Math.Min(Model.PageNumber * Model.PageSize, Model.TotalCount) sur @Model.TotalCount employés
+                    </div>
+                    <nav aria-label="Navigation de pagination">
+                        <ul class="pagination mb-0">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-pageNumber="1"
+                                       asp-route-numero="@ViewBag.SearchNumero"
+                                       asp-route-departementId="@ViewBag.SearchDepartementId"
+                                       asp-route-isActive="@ViewBag.SearchIsActive">
+                                        <i class="bi bi-chevron-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-pageNumber="@(Model.PageNumber - 1)"
+                                       asp-route-numero="@ViewBag.SearchNumero"
+                                       asp-route-departementId="@ViewBag.SearchDepartementId"
+                                       asp-route-isActive="@ViewBag.SearchIsActive">
+                                        <i class="bi bi-chevron-left"></i>
+                                    </a>
+                                </li>
+                            }
+
+                            @{
+                                var startPage = Math.Max(1, Model.PageNumber - 2);
+                                var endPage = Math.Min(Model.TotalPages, Model.PageNumber + 2);
+                            }
+
+                            @for (int i = startPage; i <= endPage; i++)
+                            {
+                                <li class="page-item @(i == Model.PageNumber ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-pageNumber="@i"
+                                       asp-route-numero="@ViewBag.SearchNumero"
+                                       asp-route-departementId="@ViewBag.SearchDepartementId"
+                                       asp-route-isActive="@ViewBag.SearchIsActive">
+                                        @i
+                                    </a>
+                                </li>
+                            }
+
+                            @if (Model.HasNextPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-pageNumber="@(Model.PageNumber + 1)"
+                                       asp-route-numero="@ViewBag.SearchNumero"
+                                       asp-route-departementId="@ViewBag.SearchDepartementId"
+                                       asp-route-isActive="@ViewBag.SearchIsActive">
+                                        <i class="bi bi-chevron-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" 
+                                       asp-route-pageNumber="@Model.TotalPages"
+                                       asp-route-numero="@ViewBag.SearchNumero"
+                                       asp-route-departementId="@ViewBag.SearchDepartementId"
+                                       asp-route-isActive="@ViewBag.SearchIsActive">
+                                        <i class="bi bi-chevron-double-right"></i>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</div>
