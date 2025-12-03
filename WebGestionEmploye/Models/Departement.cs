@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Models
 {
@@ -10,5 +11,12 @@ namespace Models
         public required string Name { get; set; }
         public DateTime DateCreation { get; set; } = DateTime.Now;
         public bool IsActive { get; set; } = false;
+        
+        // Propriété de navigation pour les employés
+        public ICollection<Employe>? Employes { get; set; }
+        
+        // Propriété calculée pour le nombre d'employés
+        [NotMapped]
+        public int NombreEmployes => Employes?.Count ?? 0;
     }
 }

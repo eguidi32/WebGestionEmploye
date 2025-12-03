@@ -31,10 +31,13 @@ namespace Data
             .Property(e => e.NomPrenom)
             .IsRequired()
             .HasMaxLength(200);
+            
+            // Configuration de la relation entre Employe et Departement
             modelBuilder.Entity<Employe>()
             .HasOne(e => e.Departement)
-            .WithMany()
-            .HasForeignKey(e => e.DepartementId);
+            .WithMany(d => d.Employes)
+            .HasForeignKey(e => e.DepartementId)
+            .OnDelete(DeleteBehavior.Restrict);
         }
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

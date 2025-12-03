@@ -16,6 +16,7 @@ namespace Services
         public async Task<IEnumerable<Departement>> GetAllAsync()
         {
             return await _context.Departements!
+                .Include(d => d.Employes)
                 .OrderByDescending(d => d.DateCreation)
                 .ToListAsync();
         }
@@ -52,7 +53,9 @@ namespace Services
 
         public async Task<PagedResult<Departement>> GetPagedAsync(int pageNumber, int pageSize)
         {
-            var query = _context.Departements!.AsQueryable();
+            var query = _context.Departements!
+                .Include(d => d.Employes)
+                .AsQueryable();
             var totalCount = await query.CountAsync();
             
             var items = await query

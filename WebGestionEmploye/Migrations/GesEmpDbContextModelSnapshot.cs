@@ -83,12 +83,17 @@ namespace WebGestionEmploye.Migrations
             modelBuilder.Entity("Models.Employe", b =>
                 {
                     b.HasOne("Models.Departement", "Departement")
-                        .WithMany()
+                        .WithMany("Employes")
                         .HasForeignKey("DepartementId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Departement");
+                });
+
+            modelBuilder.Entity("Models.Departement", b =>
+                {
+                    b.Navigation("Employes");
                 });
 #pragma warning restore 612, 618
         }
